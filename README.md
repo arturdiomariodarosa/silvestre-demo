@@ -11,3 +11,5 @@ Cliente e administração se veem em abas do mesmo navegador. Aparelhos diferent
 Use “Restaurar dados da demo” para voltar aos dados fictícios iniciais.
 
 Fotos: silvestrepraiahotel.com, com autorização do hotel. Numeração, preços, reservas e hóspedes são fictícios.
+
+Em Administrador → Escolher mídia é possível trocar as fotos das áreas e dos quartos e enviar a planta de cada andar. As imagens ficam somente neste navegador.

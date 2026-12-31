@@ -1,14 +1,14 @@
 
 /* Service Worker da demonstração estática. */
-importScripts('./demo-backend.js?v=a74314bb755e');
+importScripts('./demo-backend.js?v=7ed40bb28d29');
 
-const CACHE = 'silvestre-static-a74314bb755e';
+const CACHE = 'silvestre-static-7ed40bb28d29';
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([
     './', './index.html',
     ...['./demo-backend.js', './demo-intercept.js', './host.js', './Build/unity.loader.js', './Build/unity.data.unityweb',
-      './Build/unity.framework.js.unityweb', './Build/unity.wasm.unityweb'].map(file => file + '?v=a74314bb755e')
+      './Build/unity.framework.js.unityweb', './Build/unity.wasm.unityweb'].map(file => file + '?v=7ed40bb28d29')
   ]).catch(() => {})));
 });
 self.addEventListener('activate', event => {
