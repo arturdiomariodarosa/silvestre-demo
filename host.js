@@ -1,5 +1,13 @@
 
 (function () {
+  // Versão gravada na publicação, para o navegador não misturar arquivos de builds diferentes.
+  const suffix = '?v=425048ed475c';
+  // O motor suspende a pilha dentro do evento de toque e o Chrome recusa, gerando um erro por toque.
+  // Sem JSPI ele usa o caminho comum, o mesmo do Safari e do Firefox.
+  delete WebAssembly.promising;
+  delete WebAssembly.Suspending;
+  // Acima de 2x a tela do celular só perde quadros, sem ganho visível.
+  const pixelRatio = () => Math.min(2, window.devicePixelRatio || 1);
   const KEY = 'silvestre.uiScale';
   const MIN = 0.85, MAX = 1.6;
   const canvas = document.getElementById('unity-canvas');
@@ -33,8 +41,8 @@
   document.getElementById('zoom-in').onclick = () => changeZoom(zoom + 0.15);
   document.getElementById('zoom-out').onclick = () => changeZoom(zoom - 0.15 < MIN ? MIN : zoom - 0.15);
   document.getElementById('zoom-reset').onclick = () => changeZoom(1);
-  document.getElementById('reset-demo').onclick = () => {
-    if (window.SilvestreStatic) window.SilvestreStatic.reset();
+  document.getElementById('reset-demo').onclick = async () => {
+    if (window.SilvestreStatic) await window.SilvestreStatic.reset();
     location.reload();
   };
 
@@ -42,7 +50,7 @@
   function resize() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = pixelRatio();
       const width = canvas.clientWidth, height = canvas.clientHeight;
       const key = [width, height, dpr].join(':');
       if (width > 0 && height > 0 && key !== last) {
@@ -79,22 +87,6 @@
     if (e.touches.length === 0) pinching = false;
   }, { capture: true, passive: false });
 
-  window.__silvestreOpenMobileInput = function (label, value, isPassword, onDone) {
-    const wrap = document.getElementById('mobile-modal');
-    const input = document.getElementById('mobile-input');
-    document.getElementById('mobile-label').textContent = label || 'Digitar texto';
-    input.type = isPassword ? 'password' : 'text';
-    input.value = value || '';
-    wrap.hidden = false;
-    input.focus();
-    const done = ok => {
-      wrap.hidden = true;
-      if (ok) onDone(input.value);
-    };
-    document.getElementById('mobile-ok').onclick = () => done(true);
-    document.getElementById('mobile-cancel').onclick = () => done(false);
-  };
-
   window.addEventListener('silvestre-unity-state', () => { overlay.hidden = true; });
 
   if ('serviceWorker' in navigator) {
@@ -102,21 +94,22 @@
   }
 
   const script = document.createElement('script');
-  script.src = './Build/unity.loader.js';
+  script.src = './Build/unity.loader.js' + suffix;
   script.onload = () => {
     if (typeof createUnityInstance !== 'function') {
       progressEl.textContent = 'Não foi possível iniciar o carregador Unity.';
       return;
     }
     createUnityInstance(canvas, {
-      dataUrl: './Build/unity.data.unityweb',
-      frameworkUrl: './Build/unity.framework.js.unityweb',
-      codeUrl: './Build/unity.wasm.unityweb',
+      dataUrl: './Build/unity.data.unityweb' + suffix,
+      frameworkUrl: './Build/unity.framework.js.unityweb' + suffix,
+      codeUrl: './Build/unity.wasm.unityweb' + suffix,
       streamingAssetsUrl: './StreamingAssets',
       companyName: 'SilvestrePraiaHotel',
       productName: 'Silvestre2',
       productVersion: '2.0',
-      matchWebGLToCanvasSize: true
+      matchWebGLToCanvasSize: true,
+      devicePixelRatio: pixelRatio()
     }, p => {
       const n = Math.round(p * 100);
       progressEl.textContent = 'Carregando interface 3D (' + n + '%)...';

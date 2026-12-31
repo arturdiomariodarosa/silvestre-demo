@@ -2,7 +2,7 @@
 /* Backend simulado da demonstração estática do Silvestre 2.
    Roda no navegador (página e Service Worker). Dados fictícios em localStorage. */
 (function (root) {
-  const DB_KEY = 'silvestre.static.db.v1';
+  const DB_KEY = 'silvestre.static.db.v2';
   const CLIENT_KEY = 'silvestre.static.client';
   const ADMIN_KEY = 'silvestre.static.admin';
   const CHANNEL = 'silvestre-static-demo';
@@ -42,21 +42,31 @@
   function seed() {
     const today = todayISO();
     const rooms = [];
-    const floors = ['1', '2', '3', '4'];
-    let n = 0;
-    for (const floor of floors) {
+    // Tipos de quarto como aparecem em silvestrepraiahotel.com. Numeração, preços e lotação são fictícios.
+    const types = {
+      'Quarto Single': { id: 'cat-single', capacity: 1 }, 'Quarto Casal': { id: 'cat-casal', capacity: 2 },
+      'Quarto Duplo Twin': { id: 'cat-duplo-twin', capacity: 2 }, 'Quarto Triplo': { id: 'cat-triplo', capacity: 3 },
+      'Quarto Quádruplo': { id: 'cat-quadruplo', capacity: 4 }, 'Suíte Luxo': { id: 'cat-luxo', capacity: 2 }
+    };
+    const floors = {
+      1: ['Quarto Casal', 'Quarto Single', 'Quarto Duplo Twin', 'Suíte Luxo'],
+      2: ['Quarto Casal', 'Quarto Casal', 'Quarto Triplo', 'Suíte Luxo'],
+      3: ['Quarto Casal', 'Quarto Duplo Twin', 'Quarto Triplo', 'Suíte Luxo'],
+      4: ['Quarto Casal', 'Quarto Triplo', 'Quarto Quádruplo', 'Suíte Luxo']
+    };
+    for (const floor of Object.keys(floors)) {
       for (let i = 1; i <= 4; i++) {
-        n++;
+        const category = floors[floor][i - 1];
         const number = floor + String(i).padStart(2, '0');
         rooms.push({
           id: 'room-' + number,
           number,
           floor,
-          category: i === 4 ? 'Luxo' : 'Standard',
-          category_id: i === 4 ? 'cat-luxo' : 'cat-standard',
-          capacity: i === 4 ? 4 : 2,
+          category,
+          category_id: types[category].id,
+          capacity: types[category].capacity,
           amenities: 'Wi-Fi, ar-condicionado e frigobar',
-          price: i === 4 ? 45000 : 32500,
+          price: category === 'Suíte Luxo' ? 45000 : 32500,
           status: 'available',
           state: 'available'
         });
@@ -99,7 +109,7 @@
       code: 'RS-DEMO104',
       room_id: rooms.find(r => r.number === '101').id,
       number: '101',
-      category: 'Standard',
+      category: rooms.find(r => r.number === '101').category,
       check_in: today,
       check_out: plus(today, 2),
       checkin_time: '14:00',
@@ -209,6 +219,15 @@
       tx.onerror = () => reject(tx.error);
     });
   }
+  async function idbDelete(match) {
+    const db = await idbOpen();
+    return new Promise(resolve => {
+      const tx = db.transaction('kv', 'readwrite');
+      const range = match.endsWith('*') ? IDBKeyRange.bound(match.slice(0, -1), match.slice(0, -1) + '\uffff') : match;
+      tx.objectStore('kv').delete(range);
+      tx.oncomplete = tx.onerror = () => resolve();
+    });
+  }
   async function hydrate() {
     if (storage()) return;
     try {
@@ -288,15 +307,106 @@
   function price(room, checkIn, checkOut) {
     return room.price * nights(checkIn, checkOut);
   }
-  function photoUrl(kind) {
-    return 'images/' + kind + '.jpg';
+  // Fotos do site do hotel (images/hotel/fotos.json) e fotos trocadas em "Escolher mídia".
+  // As enviadas ficam no IndexedDB deste navegador: não cabem no localStorage.
+  let catalog = null;
+  const mediaUrls = new Map();
+  async function loadMedia(db) {
+    if (!catalog) {
+      try { catalog = await (await fetch(appBase() + '/images/hotel/fotos.json')).json(); } catch (e) {}
+    }
+    const keys = Object.values(db.media || {}).flat().map(p => p.media)
+      .concat(Object.values(db.plans || {}).map(p => p.media)).filter(Boolean);
+    for (const key of keys) {
+      if (mediaUrls.has(key)) continue;
+      const blob = await idbGet(key).catch(() => null);
+      if (blob) mediaUrls.set(key, URL.createObjectURL ? URL.createObjectURL(blob) : '');
+    }
   }
-  function photosFor(room) {
-    return [
-      { photo_type: 'bedroom', caption: 'Imagem sintética · ' + room.category, alt_text: 'Ilustração sintética de dormitório', thumb: photoUrl('quarto'), full: photoUrl('quarto') },
-      { photo_type: 'bathroom', caption: 'Imagem sintética · banheiro', alt_text: 'Ilustração sintética de banheiro', thumb: photoUrl('banheiro'), full: photoUrl('banheiro') },
-      { photo_type: 'view', caption: 'Imagem sintética · vista', alt_text: 'Ilustração sintética de vista', thumb: photoUrl('vista'), full: photoUrl('vista') }
-    ];
+  function photoList(db, target) {
+    if (db.media && db.media[target]) return db.media[target];
+    const [kind, id] = target.split(':');
+    const source = kind === 'room'
+      ? ((catalog && catalog.categories[(roomById(db, id) || {}).category]) || [])
+      : (((catalog && catalog.areas.find(a => a.area === id)) || {}).photos || []);
+    return source.map((p, i) => ({ ...p, id: target + '#' + i }));
+  }
+  function photosFor(db, target) {
+    return photoList(db, target).map((p, i) => {
+      const url = p.media ? mediaUrls.get(p.media) || '' : '';
+      return {
+        id: p.id, photo_type: p.photo_type, caption: p.caption, alt_text: p.caption,
+        thumb: url || p.thumb, full: url || p.full, sort_order: i + 1, status: 'published',
+        credit: p.media ? '' : (catalog && catalog.credit) || '', authorized_by_hotel: true, is_synthetic: false
+      };
+    }).filter(p => p.thumb);
+  }
+  function areas(db) {
+    return ((catalog && catalog.areas) || []).map(a => ({ area: a.area, title: a.title, photos: photosFor(db, 'area:' + a.area) }));
+  }
+  function planFor(db, floor) {
+    const p = (db.plans || {})[floor];
+    if (!p || !mediaUrls.get(p.media)) return null;
+    return { url: mediaUrls.get(p.media), width: p.width, height: p.height, fictitious: false,
+      regions: p.regions.map(r => ({ room_id: r.room_id, label: (roomById(db, r.room_id) || {}).number, polygon: r.polygon })) };
+  }
+
+  const photoLimit = 12;
+  async function changeMedia(body) {
+    if (!adminUser()) return err(401, 'Entre na sua conta.');
+    const db = load();
+    const [kind, id] = String(body.target || '').split(':');
+    const known = kind === 'room' ? roomById(db, id) : kind === 'area' ? catalog && catalog.areas.some(a => a.area === id)
+      : kind === 'plan' ? db.rooms.some(r => r.floor === id) : false;
+    if (!known) return err(404, 'Não encontrado.');
+    let key = '';
+    if (body.image) {
+      let bytes;
+      try { bytes = Uint8Array.from(atob(body.image), c => c.charCodeAt(0)); } catch (e) { return err(400, 'Imagem inválida.'); }
+      if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return err(400, 'Envie uma imagem JPEG, PNG ou WebP.');
+      if (bytes.length > (kind === 'plan' ? 1000000 : 200000)) return err(413, 'Imagem muito grande.');
+      key = 'media:' + uuid();
+      try { await idbSet(key, new Blob([bytes], { type: 'image/jpeg' })); } catch (e) { return err(507, 'O navegador não tem espaço para guardar a imagem.'); }
+    }
+    const drop = p => { if (p && p.media) { idbDelete(p.media); mediaUrls.delete(p.media); } };
+    if (kind === 'plan') {
+      db.plans = db.plans || {};
+      const plan = db.plans[id];
+      if (body.action === 'set' && key) {
+        drop(plan);
+        // Uma imagem nova não reaproveita as posições marcadas na anterior.
+        db.plans[id] = { media: key, width: Number(body.width) || 1, height: Number(body.height) || 1, regions: [] };
+      } else if (body.action === 'remove' && plan) {
+        drop(plan); delete db.plans[id];
+      } else if (body.action === 'region' && plan && Array.isArray(body.polygon) && roomById(db, body.room_id)) {
+        plan.regions = plan.regions.filter(r => r.room_id !== body.room_id);
+        if (body.polygon.length >= 3) plan.regions.push({ room_id: body.room_id, polygon: body.polygon });
+      } else return err(400, 'Operação desconhecida.');
+    } else {
+      const target = kind + ':' + id;
+      const list = photoList(db, target).slice();
+      const at = list.findIndex(p => p.id === body.photo_id);
+      const photo = () => ({ id: key, media: key, photo_type: body.photo_type || (at >= 0 ? list[at].photo_type : kind === 'area' ? 'area' : 'bedroom'),
+        caption: String(body.caption || '').trim().slice(0, 200) || 'Foto enviada pelo hotel' });
+      if (body.action === 'add' && key) {
+        if (list.length >= photoLimit) return err(409, 'Limite de ' + photoLimit + ' fotos.');
+        list.push(photo());
+      } else if (body.action === 'replace' && key && at >= 0) {
+        drop(list[at]); list[at] = photo();
+      } else if (body.action === 'cover' && at >= 0) {
+        list.unshift(...list.splice(at, 1));
+      } else if (body.action === 'remove' && at >= 0) {
+        drop(list[at]); list.splice(at, 1);
+      } else return err(400, 'Operação desconhecida.');
+      db.media = db.media || {};
+      db.media[target] = list;
+    }
+    save(db);
+    return json(200, { ok: true });
+  }
+  function coverFor(db, room) {
+    const photos = photosFor(db, 'room:' + room.id);
+    return photos.length ? { url: photos[0].thumb, alt: photos[0].caption, total: photos.length, credit: photos[0].credit } : null;
   }
   function clientPublic(c) {
     return { id: c.id, name: c.name, email: c.email };
@@ -405,10 +515,8 @@
       trend: [],
       rooms,
       bookings: db.bookings.filter(b => !['held', 'expired'].includes(b.status)),
-      categories: [
-        { id: 'cat-standard', name: 'Standard', capacity: 2, price: 32500, amenities: 'Wi-Fi' },
-        { id: 'cat-luxo', name: 'Luxo', capacity: 4, price: 45000, amenities: 'Wi-Fi' }
-      ],
+      categories: [...new Map(rooms.map(r => [r.category_id,
+        { id: r.category_id, name: r.category, capacity: r.capacity, price: r.price, amenities: 'Wi-Fi' }])).values()],
       rates: [], guests: [], tasks: db.tasks
     };
   }
@@ -433,7 +541,7 @@
     const floors = [];
     for (const room of db.rooms) {
       let f = floors.find(x => x.floor === room.floor);
-      if (!f) { f = { floor: room.floor, plan: null, rooms: [] }; floors.push(f); }
+      if (!f) { f = { floor: room.floor, plan: planFor(db, room.floor), rooms: [] }; floors.push(f); }
       const b = db.bookings.find(x => x.room_id === room.id && x.status === 'in_house');
       f.rooms.push({
         id: room.id, number: room.number, status: room.status, category: room.category, capacity: room.capacity,
@@ -532,15 +640,18 @@
         const rooms = db.rooms.filter(r => !busy(db, r.id, checkIn, checkOut)).map(r => ({
           id: r.id, number: r.number, category: r.category, capacity: r.capacity, floor: r.floor,
           amenities: r.amenities, total: price(r, checkIn, checkOut),
-          description: r.category + ' fictício para demonstração.',
-          cover: { url: photoUrl('quarto'), alt: 'Ilustração sintética', total: 3 }
+          description: r.category,
+          cover: coverFor(db, r)
         }));
-        return json(200, { rooms, plans: [] });
+        const free = new Set(rooms.map(r => r.id));
+        const plans = [...new Set(db.rooms.map(r => r.floor))].map(floor => ({ floor, ...planFor(db, floor) })).filter(p => p.url)
+          .map(p => ({ ...p, regions: p.regions.map(g => ({ ...g, available: free.has(g.room_id) })) }));
+        return json(200, { rooms, plans });
       }
       if (action === 'gallery') {
         const room = roomById(db, body.room_id);
         if (!room) return err(404, 'Não encontrado.');
-        return json(200, { photos: photosFor(room) });
+        return json(200, { photos: photosFor(db, 'room:' + room.id) });
       }
       if (action === 'hold') {
         const room = roomById(db, body.room_id);
@@ -661,6 +772,9 @@
       return err(400, 'Operação desconhecida.');
     }
 
+    if (path === '/api/media' && method === 'GET')
+      return json(200, { credit: (catalog && catalog.credit) || '', areas: areas(db), plan_upload: true });
+
     if (!adminUser() && path.startsWith('/api/') && !path.startsWith('/api/photos')) {
       if (['/api/pms', '/api/clients', '/api/inbox', '/api/payments', '/api/automations', '/api/live'].some(p => path === p || path.startsWith(p + '/')))
         return err(401, 'Entre na sua conta.');
@@ -705,7 +819,7 @@
       if (!room) return err(404, 'Não encontrado.');
       const current = db.bookings.find(b => b.room_id === room.id && b.status === 'in_house') || null;
       const next = db.bookings.find(b => b.room_id === room.id && b.status === 'confirmed') || null;
-      return json(200, { room, current, next, photos: photosFor(room).map((p, i) => ({ id: 'ph-' + i, room_id: room.id, ...p, sort_order: i + 1, status: 'published', source_note: 'Imagem sintética.', authorized_by_hotel: true, is_synthetic: true })) });
+      return json(200, { room, current, next, photos: photosFor(db, 'room:' + room.id) });
     }
     if (path === '/api/pms/journey' && method === 'GET') {
       const pending = db.bookings.filter(b => b.precheckin && b.precheckin.status === 'pending').map(b => ({ booking_id: b.id, id: b.id, code: b.code, guest_name: b.guest_name }));
@@ -782,8 +896,10 @@
     return err(404, 'Não encontrado.');
   }
 
-  function reset() {
+  async function reset() {
     memory = null;
+    mediaUrls.clear();
+    await idbDelete('media:*').catch(() => {});
     const ls = storage();
     try {
       if (ls) {
@@ -800,7 +916,12 @@
 
   async function handleAsync(method, url, body) {
     await hydrate();
-    const result = handle(method, url, body);
+    await loadMedia(load());
+    let result;
+    if (method === 'POST' && /\/api\/media$/.test(new URL(url, 'https://static.local/').pathname)) {
+      try { result = await changeMedia(JSON.parse(body)); } catch (e) { result = err(400, 'Envie dados em JSON.'); }
+      await loadMedia(load());
+    } else result = handle(method, url, body);
     await persistIdb();
     return result;
   }

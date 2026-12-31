@@ -17,18 +17,14 @@
     #unity-loading-overlay[hidden] { display: none; }
     .bar { width: min(420px, 86vw); height: 8px; border-radius: 999px; background: #1E293B; overflow: hidden; margin-top: 12px; }
     #unity-bar { height: 100%; width: 6%; background: linear-gradient(90deg, #10B981, #D4AF37); }
-    #mobile-modal { position: fixed; inset: 0; background: rgba(8,13,24,.78); display: flex; align-items: center; justify-content: center; z-index: 40; }
-    #mobile-modal[hidden] { display: none; }
-    #mobile-modal form { background: #111A2E; border: 1px solid rgba(212,175,55,.4); border-radius: 12px; padding: 18px; width: min(400px, 92vw); display: flex; flex-direction: column; gap: 12px; }
-    #mobile-input { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0F172A; color: #F8FAFC; font-size: 16px; }
     @media (max-width: 480px) {
       #unity-zoom-controls { flex-wrap: nowrap; }
       #unity-zoom-label { display: none; }
       #unity-zoom-controls button { flex: 1 1 auto; }
     }
   </style>
-  <script src="./demo-backend.js"></script>
-  <script src="./demo-intercept.js"></script>
+  <script src="./demo-backend.js?v=425048ed475c"></script>
+  <script src="./demo-intercept.js?v=425048ed475c"></script>
 </head>
 <body>
   <main>
@@ -50,17 +46,7 @@
         <p style="color:#FDE68A;">Demonstração estática: os dados ficam só neste navegador.</p>
       </div>
     </div>
-    <div id="mobile-modal" hidden>
-      <form onsubmit="return false">
-        <label id="mobile-label" for="mobile-input">Digitar texto</label>
-        <input id="mobile-input">
-        <div style="display:flex; gap:8px; justify-content:flex-end;">
-          <button type="button" id="mobile-cancel">Cancelar</button>
-          <button type="button" id="mobile-ok">Confirmar</button>
-        </div>
-      </form>
-    </div>
   </main>
-  <script src="./host.js"></script>
+  <script src="./host.js?v=425048ed475c"></script>
 </body>
 </html>

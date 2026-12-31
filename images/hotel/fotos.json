@@ -1,0 +1,258 @@
+{
+ "credit": "Fotos: silvestrepraiahotel.com",
+ "areas": [
+  {
+   "area": "fachada",
+   "title": "Fachada",
+   "photos": [
+    {
+     "photo_type": "area",
+     "caption": "Fachada do hotel",
+     "thumb": "images/hotel/fachada-mini.jpg",
+     "full": "images/hotel/fachada.jpg",
+     "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/04/HOTEL-FACHADA-TRATADA-scaled-1.jpg"
+    }
+   ]
+  },
+  {
+   "area": "vista",
+   "title": "Vista",
+   "photos": [
+    {
+     "photo_type": "view",
+     "caption": "Vista aérea do hotel e da praia",
+     "thumb": "images/hotel/vista-aerea-mini.jpg",
+     "full": "images/hotel/vista-aerea.jpg",
+     "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2025/07/DJI_20250715082318_0034_D-scaled.webp"
+    },
+    {
+     "photo_type": "view",
+     "caption": "Vista aérea da região e do mar",
+     "thumb": "images/hotel/vista-orla-mini.jpg",
+     "full": "images/hotel/vista-orla.jpg",
+     "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2025/07/DJI_20250708144732_0008_D-scaled.webp"
+    }
+   ]
+  },
+  {
+   "area": "piscina",
+   "title": "Piscina",
+   "photos": [
+    {
+     "photo_type": "area",
+     "caption": "Piscina",
+     "thumb": "images/hotel/piscina-panoramica-mini.jpg",
+     "full": "images/hotel/piscina-panoramica.jpg",
+     "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/PISCINA-PANORAMICA-2-1.jpg"
+    },
+    {
+     "photo_type": "area",
+     "caption": "Cascata da piscina",
+     "thumb": "images/hotel/piscina-cascata-mini.jpg",
+     "full": "images/hotel/piscina-cascata.jpg",
+     "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/PISCINA-RABO-DA-BALEIA.jpg"
+    }
+   ]
+  },
+  {
+   "area": "recepcao",
+   "title": "Recepção",
+   "photos": [
+    {
+     "photo_type": "area",
+     "caption": "Recepção",
+     "thumb": "images/hotel/recepcao-mini.jpg",
+     "full": "images/hotel/recepcao.jpg",
+     "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/PSX_20220311_072518-1-scaled.jpg"
+    }
+   ]
+  },
+  {
+   "area": "cafe",
+   "title": "Café da manhã",
+   "photos": [
+    {
+     "photo_type": "area",
+     "caption": "Café da manhã",
+     "thumb": "images/hotel/cafe-da-manha-mini.jpg",
+     "full": "images/hotel/cafe-da-manha.jpg",
+     "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/PSX_20220311_072932-1-scaled.jpg"
+    }
+   ]
+  },
+  {
+   "area": "lazer",
+   "title": "Área de lazer",
+   "photos": [
+    {
+     "photo_type": "area",
+     "caption": "Sala de jogos",
+     "thumb": "images/hotel/sala-de-jogos-mini.jpg",
+     "full": "images/hotel/sala-de-jogos.jpg",
+     "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/PSX_20220311_074739-1-scaled.jpg"
+    },
+    {
+     "photo_type": "area",
+     "caption": "Área externa",
+     "thumb": "images/hotel/jardim-mini.jpg",
+     "full": "images/hotel/jardim.jpg",
+     "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/PSX_20220311_072740-1-scaled.jpg"
+    }
+   ]
+  }
+ ],
+ "categories": {
+  "Quarto Single": [
+   {
+    "photo_type": "bedroom",
+    "caption": "Quarto Single",
+    "thumb": "images/hotel/single-quarto-mini.jpg",
+    "full": "images/hotel/single-quarto.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/Quarto-Casal-Sem-Mesa-1.jpeg"
+   },
+   {
+    "photo_type": "bathroom",
+    "caption": "Banheiro",
+    "thumb": "images/hotel/banheiro-mini.jpg",
+    "full": "images/hotel/banheiro.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/IMG_20221227_093107679.jpg"
+   },
+   {
+    "photo_type": "view",
+    "caption": "Vista aérea do hotel e da praia",
+    "thumb": "images/hotel/vista-aerea-mini.jpg",
+    "full": "images/hotel/vista-aerea.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2025/07/DJI_20250715082318_0034_D-scaled.webp"
+   }
+  ],
+  "Quarto Casal": [
+   {
+    "photo_type": "bedroom",
+    "caption": "Quarto Casal",
+    "thumb": "images/hotel/casal-quarto-mini.jpg",
+    "full": "images/hotel/casal-quarto.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/Quarto-Casal-Sem-Mesa-3.jpeg"
+   },
+   {
+    "photo_type": "bathroom",
+    "caption": "Banheiro do Quarto Casal",
+    "thumb": "images/hotel/casal-banheiro-mini.jpg",
+    "full": "images/hotel/casal-banheiro.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/Quarto-Casal-Sem-Mesa-2.jpeg"
+   },
+   {
+    "photo_type": "view",
+    "caption": "Vista aérea do hotel e da praia",
+    "thumb": "images/hotel/vista-aerea-mini.jpg",
+    "full": "images/hotel/vista-aerea.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2025/07/DJI_20250715082318_0034_D-scaled.webp"
+   }
+  ],
+  "Quarto Duplo Twin": [
+   {
+    "photo_type": "bedroom",
+    "caption": "Quarto Duplo Twin",
+    "thumb": "images/hotel/duplo-twin-quarto-mini.jpg",
+    "full": "images/hotel/duplo-twin-quarto.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/IMG_20221227_135350485.jpg"
+   },
+   {
+    "photo_type": "bathroom",
+    "caption": "Banheiro",
+    "thumb": "images/hotel/banheiro-mini.jpg",
+    "full": "images/hotel/banheiro.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/IMG_20221227_093107679.jpg"
+   },
+   {
+    "photo_type": "view",
+    "caption": "Vista aérea do hotel e da praia",
+    "thumb": "images/hotel/vista-aerea-mini.jpg",
+    "full": "images/hotel/vista-aerea.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2025/07/DJI_20250715082318_0034_D-scaled.webp"
+   }
+  ],
+  "Suíte Luxo": [
+   {
+    "photo_type": "bedroom",
+    "caption": "Suíte Luxo",
+    "thumb": "images/hotel/luxo-quarto-mini.jpg",
+    "full": "images/hotel/luxo-quarto.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/11/1669802077542-scaled-1.jpg"
+   },
+   {
+    "photo_type": "bathroom",
+    "caption": "Banheiro da Suíte Luxo",
+    "thumb": "images/hotel/luxo-banheiro-mini.jpg",
+    "full": "images/hotel/luxo-banheiro.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/IMG_20221227_110316318.jpg"
+   },
+   {
+    "photo_type": "view",
+    "caption": "Vista aérea do hotel e da praia",
+    "thumb": "images/hotel/vista-aerea-mini.jpg",
+    "full": "images/hotel/vista-aerea.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2025/07/DJI_20250715082318_0034_D-scaled.webp"
+   }
+  ],
+  "Quarto Triplo": [
+   {
+    "photo_type": "bedroom",
+    "caption": "Quarto Triplo",
+    "thumb": "images/hotel/triplo-quarto-1-mini.jpg",
+    "full": "images/hotel/triplo-quarto-1.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/PSX_20221227_092344-002-scaled.jpg"
+   },
+   {
+    "photo_type": "bedroom",
+    "caption": "Quarto Triplo",
+    "thumb": "images/hotel/triplo-quarto-2-mini.jpg",
+    "full": "images/hotel/triplo-quarto-2.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/IMG_20221227_104005304.jpg"
+   },
+   {
+    "photo_type": "bathroom",
+    "caption": "Banheiro",
+    "thumb": "images/hotel/banheiro-mini.jpg",
+    "full": "images/hotel/banheiro.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/IMG_20221227_093107679.jpg"
+   },
+   {
+    "photo_type": "view",
+    "caption": "Vista aérea do hotel e da praia",
+    "thumb": "images/hotel/vista-aerea-mini.jpg",
+    "full": "images/hotel/vista-aerea.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2025/07/DJI_20250715082318_0034_D-scaled.webp"
+   }
+  ],
+  "Quarto Quádruplo": [
+   {
+    "photo_type": "bedroom",
+    "caption": "Quarto Quádruplo",
+    "thumb": "images/hotel/quadruplo-quarto-1-mini.jpg",
+    "full": "images/hotel/quadruplo-quarto-1.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/IMG_20221227_103947064.jpg"
+   },
+   {
+    "photo_type": "bedroom",
+    "caption": "Quarto Quádruplo",
+    "thumb": "images/hotel/quadruplo-quarto-2-mini.jpg",
+    "full": "images/hotel/quadruplo-quarto-2.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/PSX_20221227_090535-002-scaled.jpg"
+   },
+   {
+    "photo_type": "bathroom",
+    "caption": "Banheiro",
+    "thumb": "images/hotel/banheiro-mini.jpg",
+    "full": "images/hotel/banheiro.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2022/12/IMG_20221227_093107679.jpg"
+   },
+   {
+    "photo_type": "view",
+    "caption": "Vista aérea do hotel e da praia",
+    "thumb": "images/hotel/vista-aerea-mini.jpg",
+    "full": "images/hotel/vista-aerea.jpg",
+    "origin": "https://silvestrepraiahotel.com/wp-content/uploads/2025/07/DJI_20250715082318_0034_D-scaled.webp"
+   }
+  ]
+ }
+}

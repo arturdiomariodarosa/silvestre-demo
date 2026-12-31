@@ -1,18 +1,20 @@
 
 /* Service Worker da demonstração estática. */
-importScripts('./demo-backend.js');
+importScripts('./demo-backend.js?v=425048ed475c');
 
-const CACHE = 'silvestre-static-v1';
+const CACHE = 'silvestre-static-425048ed475c';
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([
-    './', './index.html', './demo-backend.js', './demo-intercept.js', './host.js',
-    './Build/unity.loader.js', './Build/unity.data.unityweb', './Build/unity.framework.js.unityweb', './Build/unity.wasm.unityweb',
-    './images/quarto.jpg', './images/banheiro.jpg', './images/vista.jpg'
+    './', './index.html',
+    ...['./demo-backend.js', './demo-intercept.js', './host.js', './Build/unity.loader.js', './Build/unity.data.unityweb',
+      './Build/unity.framework.js.unityweb', './Build/unity.wasm.unityweb'].map(file => file + '?v=425048ed475c')
   ]).catch(() => {})));
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('silvestre-static-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
@@ -25,6 +27,7 @@ self.addEventListener('fetch', event => {
       if (!result) return new Response(JSON.stringify({ error: 'Não encontrado.' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
       return new Response(result.body, { status: result.status, headers: result.headers });
     })());
+    return;
   }
   event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
 });
