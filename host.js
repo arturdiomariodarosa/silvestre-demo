@@ -1,7 +1,7 @@
 
 (function () {
   // Versão gravada na publicação, para o navegador não misturar arquivos de builds diferentes.
-  const suffix = '?v=7ed40bb28d29';
+  const suffix = '?v=6d179a0f3bf8';
   // O motor suspende a pilha dentro do evento de toque e o Chrome recusa, gerando um erro por toque.
   // Sem JSPI ele usa o caminho comum, o mesmo do Safari e do Firefox.
   delete WebAssembly.promising;
